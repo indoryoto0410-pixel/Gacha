@@ -944,6 +944,13 @@ function startGacha(count) {
   for (let i = 0; i < count; i++) {
     currentDraw.push(drawOne());
   }
+
+  // カプセル演出中に当選キャラの画像を裏側で先読みする
+  currentDraw.forEach(item => {
+    const preloadImg = new Image();
+    preloadImg.src = item.chara.img;
+  });
+
   localStorage.setItem('gacha_save_351', JSON.stringify(unlocked));
   updateCompCounter();
 
