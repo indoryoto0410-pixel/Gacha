@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3bot CHARACTER GACHA (全351種)</title>
+<style>
+  :root {
+    --bg: #0a0a10;
+    --panel: #151520;
+    --border: #3d3d5c;
+    --text: #f0f0f5;
+    --accent: #ffd700;
+    --n-color: #9aa0a6;
+    --r-color: #4dabf7;
+    --sr-color: #f06595;
+    --ssr-color: #fcc419;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 12px;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Courier New', Consolas, monospace;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 820px;
+    background: var(--panel);
+    border: 4px solid var(--border);
+    padding: 16px;
+    position: relative;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .header-right {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .main-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .nav-btn {
+    background: #1e1e2e;
+    border: 3px solid #444466;
+    color: #aaa;
+    padding: 12px 8px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .nav-btn.active {
+    background: #2b2b42;
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.25);
+  }
+
+  .sound-btn {
+    background: #252538;
+    border: 2px solid var(--border);
+    color: var(--text);
+    padding: 6px 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.8rem;
+    text-decoration: none;
+  }
+
+  /* ガチャ画面 */
+  .stage {
+    background: radial-gradient(circle at center, #141422 0%, #06060a 100%);
+    border: 3px solid #2b2b40;
+    min-height: 400px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .flash-overlay {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .flash-active { animation: flashAnim 0.65s ease-out; }
+  @keyframes flashAnim {
+    0% { opacity: 0.98; }
+    100% { opacity: 0; }
+  }
+
+  .spotlight-box {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+  }
+
+  .step-counter {
+    font-size: 0.9rem;
+    color: #aaa;
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+  }
+
+  .big-capsule-wrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0 18px;
+  }
+  .big-capsule {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border: 5px solid #111;
+    position: relative;
+    animation: capsuleShake 0.14s infinite;
+  }
+  .big-capsule::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 0; right: 0;
+    height: 6px;
+    background: #111;
+    transform: translateY(-50%);
+  }
+  .aura-N .big-capsule { background: linear-gradient(180deg, #9aa0a6 50%, #f1f3f5 50%); box-shadow: 0 0 25px rgba(154,160,166,0.6); }
+  .aura-R .big-capsule { background: linear-gradient(180deg, #339af0 50%, #e7f5ff 50%); box-shadow: 0 0 35px rgba(77,171,247,0.85); }
+  .aura-SR .big-capsule { background: linear-gradient(180deg, #f06595 50%, #fff0f6 50%); box-shadow: 0 0 45px rgba(240,101,149,0.95); }
+  .aura-SSR .big-capsule { background: linear-gradient(180deg, #fcc419 50%, #fff9db 50%); box-shadow: 0 0 60px rgba(252,196,25,1); }
+
+  @keyframes capsuleShake {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    25% { transform: translate(-8px, 3px) rotate(-8deg) scale(1.04); }
+    50% { transform: translate(8px, -3px) rotate(8deg) scale(1.04); }
+    75% { transform: translate(-5px, -2px) rotate(-4deg) scale(1.02); }
+    100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  }
+
+  .reveal-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: popReveal 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+    width: 100%;
+  }
+  @keyframes popReveal {
+    0% { transform: scale(0.3); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .reveal-img-frame {
+    width: 220px;
+    height: 220px;
+    border: 5px solid #555;
+    background: #0d0d14;
+    padding: 6px;
+    margin: 10px 0;
+    position: relative;
+  }
+  .reveal-img-frame.N { border-color: var(--n-color); }
+  .reveal-img-frame.R { border-color: var(--r-color); box-shadow: 0 0 20px rgba(77,171,247,0.6); }
+  .reveal-img-frame.SR { border-color: var(--sr-color); box-shadow: 0 0 28px rgba(240,101,149,0.8); }
+  .reveal-img-frame.SSR {
+    border-color: var(--ssr-color);
+    box-shadow: 0 0 40px rgba(252,196,25,1);
+  }
+  .reveal-img-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .reveal-rarity {
+    font-size: 1.05rem;
+    font-weight: bold;
+    padding: 3px 14px;
+    color: #000;
+    letter-spacing: 2px;
+  }
+  .reveal-rarity.N { background: var(--n-color); }
+  .reveal-rarity.R { background: var(--r-color); }
+  .reveal-rarity.SR { background: var(--sr-color); }
+  .reveal-rarity.SSR { background: var(--ssr-color); }
+
+  .reveal-name {
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin-top: 6px;
+    color: #fff;
+    max-width: 95%;
+    line-height: 1.35;
+  }
+  .tap-hint {
+    font-size: 0.75rem;
+    color: #888;
+    margin-top: 6px;
+  }
+  .new-pill {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    background: #ff2a2a;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: bold;
+    padding: 3px 8px;
+    border: 2px solid #fff;
+  }
+
+  .summary-grid {
+    display: none;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+  @media (max-width: 640px) {
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .sum-card {
+    background: #1c1c2b;
+    border: 3px solid #444;
+    padding: 8px 6px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.15s;
+  }
+  .sum-card:hover { transform: scale(1.03); }
+  .sum-card.N { border-color: var(--n-color); }
+  .sum-card.R { border-color: var(--r-color); }
+  .sum-card.SR { border-color: var(--sr-color); box-shadow: 0 0 10px rgba(240,101,149,0.5); }
+  .sum-card.SSR {
+    border-color: var(--ssr-color);
+    background: linear-gradient(145deg, #2b2100, #4d3b00);
+    box-shadow: 0 0 16px rgba(252,196,25,0.9);
+  }
+  .sum-card img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 4px;
+    margin: 4px 0;
+  }
+  .badge {
+    font-size: 0.7rem;
+    font-weight: bold;
+    color: #000;
+    padding: 1px 6px;
+    display: inline-block;
+  }
+  .N .badge { background: var(--n-color); }
+  .R .badge { background: var(--r-color); }
+  .SR .badge { background: var(--sr-color); }
+  .SSR .badge { background: var(--ssr-color); }
+  .sum-name {
+    font-size: 0.72rem;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+  .new-tag-sm {
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    background: #ff2a2a;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: bold;
+    padding: 1px 5px;
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: #2a2a3d;
+    color: var(--text);
+    border: 3px solid #6c6c9c;
+    padding: 12px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    font-family: inherit;
+    cursor: pointer;
+    flex: 1;
+    max-width: 200px;
+  }
+  .btn:hover:not(:disabled) { background: #3b3b54; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-gold { border-color: var(--accent); color: var(--accent); }
+  .btn-skip { border-color: #51cf66; color: #51cf66; display: none; }
+
+  /* 図鑑画面 */
+  .zukan-view { display: none; }
+  .zukan-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .zukan-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: #141420;
+    border: 2px solid #333;
+    color: #aaa;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: bold;
+  }
+  .zukan-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  @media (max-width: 580px) {
+    .zukan-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .z-slot {
+    background: #101018;
+    border: 2px solid #2b2b3d;
+    padding: 8px 4px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .z-slot.unlocked:hover { border-color: var(--accent); }
+  .z-slot img {
+    width: 68px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+  .z-slot.locked img {
+    filter: brightness(0) invert(0.18);
+  }
+  .z-slot-name {
+    font-size: 0.68rem;
+    margin-top: 5px;
+    color: #ccc;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+
+  /* モーダル */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-card {
+    background: var(--panel);
+    border: 4px solid var(--accent);
+    max-width: 440px;
+    width: 100%;
+    padding: 18px;
+    text-align: center;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .modal-card img {
+    width: 220px;
+    height: 220px;
+    object-fit: contain;
+    margin: 12px 0;
+    background: #0d0d14;
+    border: 2px solid #333;
+    padding: 4px;
+  }
+  .modal-desc {
+    font-size: 0.85rem;
+    line-height: 1.55;
+    background: #101018;
+    padding: 12px;
+    border: 1px solid #333;
+    text-align: left;
+    margin-bottom: 14px;
+  }
+  .desc-en {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #3d3d5c;
+    color: #b8c0cc;
+    font-size: 0.8rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <h1>★ 3bot GACHA (全351種) ★</h1>
+    <div class="header-right">
+      <button class="sound-btn" id="sound-toggle" onclick="toggleSound()">SOUND: ON</button>
+      <a href="../index.html" class="sound-btn">TOPへ戻る</a>
+    </div>
+  </div>
+
+  <div class="main-nav">
+    <button class="nav-btn active" id="nav-gacha" onclick="switchView('gacha')">★ ガチャを引く</button>
+    <button class="nav-btn" id="nav-zukan" onclick="switchView('zukan')">■ キャラ図鑑 (<span id="nav-comp">0/351</span>)</button>
+  </div>
+
+  <div id="view-gacha">
+    <div class="stage" id="stage">
+      <div class="flash-overlay" id="flash"></div>
+
+      <div id="idle-box" style="text-align:center;">
+        <div style="font-size:2.5rem; margin-bottom:10px;">🎰</div>
+        <div id="idle-msg">下のボタンを押してガチャを回そう！</div>
+      </div>
+
+      <div class="spotlight-box" id="spotlight-box"></div>
+      <div class="summary-grid" id="summary-grid"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="btn-1" onclick="startGacha(1)">1回引く</button>
+      <button class="btn btn-gold" id="btn-10" onclick="startGacha(10)">10連引く</button>
+      <button class="btn btn-skip" id="btn-skip" onclick="skipAnimation()">スキップ ≫</button>
+    </div>
+  </div>
+
+  <div id="view-zukan" class="zukan-view">
+    <div class="zukan-top">
+      <span>■ コンプリート率: <strong id="zukan-progress">0 / 351</strong> (<span id="zukan-percent">0.0</span>%)</span>
+      <button class="sound-btn" onclick="resetData()">データ初期化</button>
+    </div>
+    <div class="zukan-tabs">
+      <button class="tab-btn active" onclick="setTab('ALL', this)">すべて (351)</button>
+      <button class="tab-btn" onclick="setTab('N', this)">N (160)</button>
+      <button class="tab-btn" onclick="setTab('R', this)">R (65)</button>
+      <button class="tab-btn" onclick="setTab('SR', this)">SR (91)</button>
+      <button class="tab-btn" onclick="setTab('SSR', this)">SSR (35)</button>
+    </div>
+    <div class="zukan-grid" id="zukan-grid"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal" onclick="closeModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div id="m-rarity" class="badge">SSR</div>
+    <h2 id="m-name" style="margin:6px 0; font-size:1.1rem; line-height:1.35;">キャラ名</h2>
+    <img id="m-img" src="" alt="">
+    <div class="modal-desc">
+      <div id="m-desc-ja">解説テキスト</div>
+      <div class="desc-en" id="m-desc-en">English description</div>
+    </div>
+    <button class="btn" style="max-width:none; width:100%;" onclick="document.getElementById('modal').style.display='none'">閉じる / Close</button>
+  </div>
+</div>
+
+<script>
+const FOLDER_CONFIG = [
+  { rarity: 'N',   folder: 'N',   prefix: 'n',   count: 160 },
+  { rarity: 'R',   folder: 'R',   prefix: 'r',   count: 65  },
+  { rarity: 'SR',  folder: 'SR',  prefix: 'sr',  count: 91  },
+  { rarity: 'SSR', folder: 'SSR', prefix: 'ssr', count: 35  }
+];
+
+const CUSTOM_INFO = {
+  // ===== SR (91種) =====
+  'sr1':  { name: '眠不愛未 / Nemuzu Ami' },
+  'sr2':  { name: '依宮理生 / Imiya Rio' },
+  'sr3':  { name: 'アルステッド / Alsted' },
+  'sr4':  { name: '隠岐明也 / Oki Akiya' },
+  'sr5':  { name: '架上呈治 / Kagami Teiji' },
+  'sr6':  { name: '依宮理生 / Imiya Rio' },
+  'sr7':  { name: '架上スイ / Kagami Sui' },
+  'sr8':  { name: '架上涼花 / Kagami Suzuka' },
+  'sr9':  { name: '架上涼菜 / Kagami Suzuna' },
+  'sr10': { name: '依宮理生 / Imiya Rio' },
+  'sr11': { name: '架上スイ / Kagami Sui' },
+  'sr12': { name: '隠岐明也 / Oki Akiya' },
+  'sr13': { name: '隠岐界人 / Oki Kaito' },
+  'sr14': { name: '依宮理生 / Imiya Rio' },
+  'sr15': { name: '架上スイ / Kagami Sui' },
+  'sr16': { name: '野芹氏雅 / Nozeri Uzimasa' },
+  'sr17': { name: '架上スイ / Kagami Sui' },
+  'sr18': { name: '依宮理生 / Imiya Rio' },
+  'sr19': { name: '依宮理生 / Imiya Rio' },
+  'sr20': { name: '隠岐明也 / Oki Akiya' },
+  'sr21': { name: '架上呈治 / Kagami Teiji' },
+  'sr22': { name: '架上宗介 / Kagami Sousuke' },
+  'sr23': { name: '模骨災錬 / Mokotsu Sairen' },
+  'sr24': { name: '架上スイ / Kagami Sui' },
+  'sr25': { name: '依宮理生 / Imiya Rio' },
+  'sr26': { name: '依宮理生 / Imiya Rio' },
+  'sr27': { name: '野芹氏雅 / Nozeri Uzimasa' },
+  'sr28': { name: '師檻 / Shiori' },
+  'sr29': { name: '垂賀縁十 / Taga Ento' },
+  'sr30': { name: '架上スイ / Kagami Sui' },
+  'sr31': { name: 'GRCT' },
+  'sr32': { name: '二坂紗南 / Nisaka Sana' },
+  'sr33': { name: '鬼塚莉生 / Onitsuka Rio' },
+  'sr34': { name: '竜宮政人 / Ryumiya Seito' },
+  'sr35': { name: '鬼塚莉生 / Onitsuka Rio' },
+  'sr36': { name: '二坂紗南 / Nisaka Sana' },
+  'sr37': { name: '小夜 / Saya' },
+  'sr38': { name: '下地希美那 / Shitaji Kimina' },
+  'sr39': { name: 'アンネちゃん / Anne-chan' },
+  'sr40': { name: '冴島悠咲 / Saejima Yusaku' },
+  'sr41': { name: '広峰丹鳴 / Hiromine Nina' },
+  'sr42': { name: '間城明里 / Mashiro Akari' },
+  'sr43': { name: '柳瀬光 / Yanase Hikari' },
+  'sr44': { name: '鬼塚条 / Onitsuka Joe' },
+  'sr45': { name: '鬼塚莉生 / Onitsuka Rio' },
+  'sr46': { name: '冴島悠咲 / Saejima Yusaku' },
+  'sr47': { name: '幸谷甚太 / Koutani Jinta' },
+  'sr48': { name: '二坂紗南 / Nisaka Sana' },
+  'sr49': { name: 'ハン・リウ / Han Riu' },
+  'sr50': { name: '広峰丹鳴 / Hiromine Nina' },
+  'sr51': { name: '鬼塚莉生 / Onitsuka Rio' },
+  'sr52': { name: '幸谷甚太 / Koutani Jinta' },
+  'sr53': { name: 'フレンズ / Friends' },
+  'sr54': { name: '鬼塚莉生 / Onitsuka Rio' },
+  'sr55': { name: '平田聖良 / Hirata Seira' },
+  'sr56': { name: '隠岐界人 / Oki Kaito' },
+  'sr57': { name: '間城明里 / Mashiro Akari' },
+  'sr58': { name: '二坂紗南 / Nisaka Sana' },
+  'sr59': { name: '二坂紗南 / Nisaka Sana' },
+  'sr60': { name: '鬼塚莉生 / Onitsuka Rio' },
+  'sr61': { name: '冴島悠咲 / Saejima Yusaku' },
+  'sr62': { name: '間城明里 / Mashiro Akari' },
+  'sr63': { name: '広峰丹鳴 / Hiromine Nina' },
+  'sr64': { name: '間城明里 / Mashiro Akari' },
+  'sr65': { name: '鬼塚莉生 / Onitsuka Rio' },
+  'sr66': { name: '柳瀬光 / Yanase Hikari' },
+  'sr67': { name: '間城明里 / Mashiro Akari' },
+  'sr68': { name: '柳瀬光 / Yanase Hikari' },
+  'sr69': { name: '間城明里 / Mashiro Akari' },
+  'sr70': { name: '鬼下玲奈 / Onishita Reina' },
+  'sr71': { name: '印田志一 / Inda Shiiti' },
+  'sr72': { name: '竜宮政人 / Ryumiya Seito' },
+  'sr73': { name: 'ワイト / Wight' },
+  'sr74': { name: '竜宮政人 / Ryumiya Seito' },
+  'sr75': { name: '鬼塚莉生 / Onitsuka Rio' },
+  'sr76': { name: '広峰丹鳴 / Hiromine Nina' },
+  'sr77': { name: '垂賀縁十 / Taga Ento' },
+  'sr78': { name: '垂加工十 / Taga Kouto' },
+  'sr79': { name: '垂加工十 / Taga Kouto' },
+  'sr80': { name: '広峰丹鳴 / Hiromine Nina' },
+  'sr81': { name: '鬼塚莉生 / Onitsuka Rio' },
+  'sr82': { name: '鬼塚莉生 / Onitsuka Rio' },
+  'sr83': { name: '鬼塚莉生 / Onitsuka Rio' },
+  'sr84': { name: 'S' },
+  'sr85': { name: 'ジャック / Jack' },
+  'sr86': { name: '平田聖良 / Hirata Seira' },
+  'sr87': { name: '架上叉栄 / Kagami Sae' },
+  'sr88': { name: '竜宮政人 / Ryumiya Seito' },
+  'sr89': { name: '架上スイ / Kagami Sui' },
+  'sr90': { name: '架上スイ / Kagami Sui' },
+  'sr91': { name: '架上涼花 / Kagami Suzuka' },
+
+  // ===== SSR (35種) =====
+  'ssr1': {
+    name: '鬼塚莉生 / Onitsuka Rio',
+    descJa: '精神的苦痛を感じると髪が黒くなることがある。',
+    descEn: 'Her hair sometimes turns black when she experiences severe emotional distress.'
+  },
+  'ssr2': {
+    name: '鬼塚 / Onitsuka',
+    descJa: '精神的苦痛を感じると髪が黒くなることがある。これは鬼塚なのかはわからない。',
+    descEn: 'Her hair sometimes turns black under emotional distress. It is uncertain whether this is truly Onitsuka.'
+  },
+  'ssr3': {
+    name: '鬼塚莉生 / Onitsuka Rio & 竜宮政人 / Ryumiya Seito',
+    descJa: '弱肉強食',
+    descEn: 'Survival of the fittest.'
+  },
+  'ssr4': {
+    name: '鬼塚莉生 / Onitsuka Rio',
+    descJa: '冬の姿の鬼塚。精神的苦痛を感じると髪が黒くなることがある。',
+    descEn: 'Onitsuka in her winter outfit. Her hair sometimes turns black when she feels emotional distress.'
+  },
+  'ssr5': {
+    name: '鬼塚莉生 / Onitsuka Rio',
+    descJa: '冬の姿。',
+    descEn: 'Winter outfit.'
+  },
+  'ssr6': {
+    name: '鬼塚莉生 / Onitsuka Rio & 竜宮政人 / Ryumiya Seito & 二坂紗南 / Nisaka Sana & 冴島悠咲 / Saejima Yusaku',
+    descJa: '部活のみんなで冴島の妹の運動会の応援に。この時妹は転んでいたらしい。',
+    descEn: 'The whole club went to cheer on Saejima’s little sister at her sports day. Apparently, she tripped and fell right around this moment.'
+  },
+  'ssr7': {
+    name: '幸谷甚太 / Koutani Jinta & 宇佐茨蘭 / Usa Ibara',
+    descJa: '中学時代の二人。何をやっているのかはわからない。',
+    descEn: 'The two of them back in middle school. Nobody knows what they are up to.'
+  },
+  'ssr8': {
+    name: '竜宮政人 / Ryumiya Seito & 冴島悠咲 / Saejima Yusaku',
+    descJa: '特訓と見せかけて遊び始めるバカ二人。',
+    descEn: 'Two idiots pretending to do special training, only to start fooling around.'
+  },
+  'ssr9': {
+    name: '鬼塚莉生 / Onitsuka Rio & 3bot',
+    descJa: '3botが鬼塚に無理やりTシャツを着せた。',
+    descEn: '3bot forced Onitsuka to put on a T-shirt.'
+  },
+  'ssr10': {
+    name: '竜宮政人 / Ryumiya Seito & 広峰丹鳴 / Hiromine Nina',
+    descJa: '鬼の仮装を楽しんでいる。',
+    descEn: 'Having fun dressed up in oni (demon) costumes.'
+  },
+  'ssr11': {
+    name: '鬼塚莉生 / Onitsuka Rio & 冴島悠咲 / Saejima Yusaku',
+    descJa: '鬼の仮装を見て引く二人。',
+    descEn: 'The two of them totally creeped out by the oni costumes.'
+  },
+  'ssr12': {
+    name: '竜宮政人 / Ryumiya Seito & 二坂紗南 / Nisaka Sana',
+    descJa: 'タッグを組んで戦う二人。',
+    descEn: 'Teaming up to fight side by side.'
+  },
+  'ssr13': {
+    name: '鬼塚莉生 / Onitsuka Rio',
+    descJa: '子供の頃の鬼塚。',
+    descEn: 'Onitsuka as a child.'
+  },
+  'ssr14': {
+    name: '鬼塚条 / Onitsuka Joe & 母 / Mother',
+    descJa: '莉生をかろうじて逃した最期の二人。',
+    descEn: 'The two in their final moments after barely managing to let Rio escape.'
+  },
+  'ssr15': {
+    name: '鬼塚莉生 / Onitsuka Rio & 竜宮政人 / Ryumiya Seito & 二坂紗南 / Nisaka Sana & 冴島悠咲 / Saejima Yusaku',
+    descJa: '鬼塚の目が良すぎて困る三人。',
+    descEn: 'The three of them troubled by how ridiculously sharp Onitsuka’s eyesight is.'
+  },
+  'ssr16': {
+    name: '鬼塚莉生 / Onitsuka Rio & 竜宮政人 / Ryumiya Seito',
+    descJa: '弱肉強食その2',
+    descEn: 'Survival of the fittest, Part 2.'
+  },
+  'ssr17': {
+    name: '鬼塚莉生 / Onitsuka Rio & 竜宮政人 / Ryumiya Seito',
+    descJa: '性別が反転した。',
+    descEn: 'Their genders got swapped.'
+  },
+  'ssr18': {
+    name: '冴島悠咲 / Saejima Yusaku',
+    descJa: '性別が反転した。',
+    descEn: 'Gender-swapped.'
+  },
+  'ssr19': {
+    name: '鬼塚莉生 / Onitsuka Rio',
+    descJa: '精神的苦痛を感じると髪が黒くなることがある。',
+    descEn: 'Her hair sometimes turns black when she experiences severe emotional distress.'
+  },
+  'ssr20': {
+    name: '鬼塚莉生 / Onitsuka Rio & 竜宮政人 / Ryumiya Seito',
+    descJa: '心を知った鬼塚が龍宮を大切にするシーン。',
+    descEn: 'A scene where Onitsuka, having learned the meaning of heart, cherishes Ryumiya.'
+  },
+  'ssr21': {
+    name: '鬼塚莉生 / Onitsuka Rio',
+    descJa: '精神的苦痛を感じると髪が黒くなることがある。',
+    descEn: 'Her hair sometimes turns black when she experiences severe emotional distress.'
+  },
+  'ssr22': {
+    name: '鬼塚莉生 / Onitsuka Rio & 竜宮政人 / Ryumiya Seito',
+    descJa: '心を知った鬼塚が龍宮を大切にするシーン。',
+    descEn: 'A scene where Onitsuka, having learned the meaning of heart, cherishes Ryumiya.'
+  },
+  'ssr23': {
+    name: '鬼塚莉生 / Onitsuka Rio & 鬼塚条 / Onitsuka Joe',
+    descJa: 'おにぎりを食べる妹をそっと見守る兄。この時、莉生は兄が見えてない。なぜなら、彼はもうそこにはいないのだ。',
+    descEn: 'An older brother quietly watching over his little sister eating a rice ball. Rio cannot see him—because he is no longer in this world.'
+  },
+  'ssr24': {
+    name: '鬼塚莉生 / Onitsuka Rio',
+    descJa: '精神的苦痛を感じると髪が黒くなることがある。',
+    descEn: 'Her hair sometimes turns black when she experiences severe emotional distress.'
+  },
+  'ssr25': {
+    name: '広峰丹鳴 / Hiromine Nina',
+    descJa: 'GRCTの服を借りた。',
+    descEn: 'Borrowed GRCT’s outfit.'
+  },
+  'ssr26': {
+    name: '鬼塚莉生 / Onitsuka Rio',
+    descJa: '精神的苦痛を感じると髪が黒くなることがある。',
+    descEn: 'Her hair sometimes turns black when she experiences severe emotional distress.'
+  },
+  'ssr27': {
+    name: '鬼塚莉生 / Onitsuka Rio & 竜宮政人 / Ryumiya Seito',
+    descJa: '記念写真のポーズがダサい二人。',
+    descEn: 'The two of them striking super lame poses for a commemorative photo.'
+  },
+  'ssr28': {
+    name: '3bot',
+    descJa: '「僕を見つけてくれてありがとう！」',
+    descEn: '"Thanks for finding me!"'
+  },
+  'ssr29': {
+    name: '鬼塚莉生 / Onitsuka Rio',
+    descJa: '猫を初めて見る鬼塚。',
+    descEn: 'Onitsuka seeing a cat for the very first time.'
+  },
+  'ssr30': {
+    name: '3bot',
+    descJa: '「僕の音楽聴いてる？」',
+    descEn: '"Have you been listening to my music?"'
+  },
+  'ssr31': {
+    name: '竜宮政人 / Ryumiya Seito',
+    descJa: '覚醒した竜宮。',
+    descEn: 'Awakened Ryumiya.'
+  },
+  'ssr32': {
+    name: '間城明里 / Mashiro Akari',
+    descJa: '高校生時代の間城。',
+    descEn: 'Mashiro during her high school days.'
+  },
+  'ssr33': {
+    name: '間城明里 / Mashiro Akari',
+    descJa: '高校生時代の間城。',
+    descEn: 'Mashiro during her high school days.'
+  },
+  'ssr34': {
+    name: '鬼塚莉生 / Onitsuka Rio & 二坂紗南 / Nisaka Sana',
+    descJa: '三人で笑う仲睦まじい姿。真ん中の女性はモブ。',
+    descEn: 'The three of them laughing together happily. The woman in the middle is just a background character.'
+  },
+  'ssr35': {
+    name: '間城明里 / Mashiro Akari',
+    descJa: '高校生時代の間城。',
+    descEn: 'Mashiro during her high school days.'
+  }
+};
+
+const GACHA_POOL = [];
+FOLDER_CONFIG.forEach(({ rarity, folder, prefix, count }) => {
+  for (let i = 1; i <= count; i++) {
+    const id = `${prefix}${i}`;
+    const custom = CUSTOM_INFO[id] || {};
+    GACHA_POOL.push({
+      id,
+      name: custom.name || `${rarity} #${String(i).padStart(3, '0')}`,
+      rarity,
+      img: `./${folder}/${prefix}${i}.jpeg`,
+      descJa: custom.descJa || `レアリティ[${rarity}] No.${i}`,
+      descEn: custom.descEn || `Rarity [${rarity}] No.${i}`
+    });
+  }
+});
+
+// 激渋確率設定（合計100% / 10連SR確定なし）
+const RARITY_RATES = {
+  SSR: 0.5,
+  SR:  3.5,
+  R:   11.0,
+  N:   85.0
+};
+
+let soundEnabled = true;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('sound-toggle').textContent = `SOUND: ${soundEnabled ? 'ON' : 'OFF'}`;
+}
+
+function playTone(freq, type, duration, delay = 0) {
+  if (!soundEnabled) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+  gain.gain.setValueAtTime(0.1, audioCtx.currentTime + delay);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(audioCtx.currentTime + delay);
+  osc.stop(audioCtx.currentTime + delay + duration);
+}
+
+function playSE(kind) {
+  if (kind === 'capsule') {
+    playTone(220, 'square', 0.08, 0);
+    playTone(330, 'square', 0.1, 0.06);
+  } else if (kind === 'open_N' || kind === 'open_R') {
+    playTone(523.25, 'triangle', 0.15, 0);
+    playTone(659.25, 'triangle', 0.2, 0.08);
+  } else if (kind === 'open_SR') {
+    [523, 659, 783, 1046].forEach((f, i) => playTone(f, 'square', 0.15, i * 0.05));
+  } else if (kind === 'open_SSR') {
+    [523, 659, 783, 1046, 1318, 1567].forEach((f, i) => playTone(f, 'square', 0.25, i * 0.06));
+  }
+}
+
+function switchView(view) {
+  const gachaView = document.getElementById('view-gacha');
+  const zukanView = document.getElementById('view-zukan');
+  const navGacha = document.getElementById('nav-gacha');
+  const navZukan = document.getElementById('nav-zukan');
+
+  if (view === 'gacha') {
+    gachaView.style.display = 'block';
+    zukanView.style.display = 'none';
+    navGacha.classList.add('active');
+    navZukan.classList.remove('active');
+  } else {
+    gachaView.style.display = 'none';
+    zukanView.style.display = 'block';
+    navGacha.classList.remove('active');
+    navZukan.classList.add('active');
+    renderZukan();
+  }
+}
+
+let currentDraw = [];
+let unlocked = JSON.parse(localStorage.getItem('gacha_save_351')) || [];
+let currentTab = 'ALL';
+let isSkipping = false;
+let animTimers = [];
+
+function clearAnimTimers() {
+  animTimers.forEach(id => clearTimeout(id));
+  animTimers = [];
+}
+
+function drawOne() {
+  const r = Math.random() * 100;
+  let rarity = 'N';
+
+  if (r < RARITY_RATES.SSR) {
+    rarity = 'SSR';
+  } else if (r < RARITY_RATES.SSR + RARITY_RATES.SR) {
+    rarity = 'SR';
+  } else if (r < RARITY_RATES.SSR + RARITY_RATES.SR + RARITY_RATES.R) {
+    rarity = 'R';
+  }
+
+  const candidates = GACHA_POOL.filter(c => c.rarity === rarity);
+  const chara = candidates[Math.floor(Math.random() * candidates.length)];
+
+  let displayAura = chara.rarity;
+  let isPromotion = false;
+  if (chara.rarity === 'SSR' && Math.random() < 0.4) {
+    displayAura = 'R';
+    isPromotion = true;
+  }
+
+  const isNew = !unlocked.includes(chara.id);
+  if (isNew) {
+    unlocked.push(chara.id);
+  }
+
+  return { chara, displayAura, isPromotion, isNew };
+}
+
+function triggerFlash() {
+  const flash = document.getElementById('flash');
+  flash.classList.remove('flash-active');
+  void flash.offsetWidth;
+  flash.classList.add('flash-active');
+}
+
+function startGacha(count) {
+  clearAnimTimers();
+  isSkipping = false;
+
+  document.getElementById('btn-1').disabled = true;
+  document.getElementById('btn-10').disabled = true;
+  document.getElementById('btn-skip').style.display = 'inline-block';
+
+  document.getElementById('idle-box').style.display = 'none';
+  document.getElementById('summary-grid').style.display = 'none';
+  const spotlight = document.getElementById('spotlight-box');
+  spotlight.style.display = 'flex';
+
+  currentDraw = [];
+  for (let i = 0; i < count; i++) {
+    currentDraw.push(drawOne());
+  }
+  localStorage.setItem('gacha_save_351', JSON.stringify(unlocked));
+  updateCompCounter();
+
+  playSequence(0);
+}
+
+function playSequence(index) {
+  if (isSkipping || index >= currentDraw.length) {
+    finishSequence();
+    return;
+  }
+
+  const item = currentDraw[index];
+  const total = currentDraw.length;
+  const spotlight = document.getElementById('spotlight-box');
+
+  playSE('capsule');
+  spotlight.innerHTML = `
+    <div class="step-counter">${total > 1 ? `[ ${index + 1} / ${total} ]` : 'SINGLE DRAW'}</div>
+    <div class="big-capsule-wrap aura-${item.displayAura}">
+      <div class="big-capsule"></div>
+    </div>
+    <div style="color:#aaa; font-size:0.9rem;">……！！</div>
+  `;
+
+  const t1 = setTimeout(() => {
+    if (isSkipping) return;
+
+    if (item.chara.rarity === 'SSR' || item.isPromotion) {
+      triggerFlash();
+    }
+    playSE(`open_${item.chara.rarity}`);
+
+    spotlight.innerHTML = `
+      <div class="step-counter">${total > 1 ? `[ ${index + 1} / ${total} ]` : 'RESULT'}</div>
+      <div class="reveal-card" onclick='showModalById("${item.chara.id}")'>
+        <span class="reveal-rarity ${item.chara.rarity}">${item.isPromotion ? '★ 昇格 SSR ★' : item.chara.rarity}</span>
+        <div class="reveal-img-frame ${item.chara.rarity}">
+          ${item.isNew ? '<span class="new-pill">NEW!</span>' : ''}
+          <img src="${item.chara.img}" alt="${item.chara.name}">
+        </div>
+        <div class="reveal-name">${item.chara.name}</div>
+        <div class="tap-hint">[ タップで詳細を見る ]</div>
+      </div>
+    `;
+
+    if (total === 1) {
+      document.getElementById('btn-1').disabled = false;
+      document.getElementById('btn-10').disabled = false;
+      document.getElementById('btn-skip').style.display = 'none';
+    } else {
+      const waitNext = item.chara.rarity === 'SSR' ? 1200 : 750;
+      const t2 = setTimeout(() => {
+        playSequence(index + 1);
+      }, waitNext);
+      animTimers.push(t2);
+    }
+  }, 550);
+
+  animTimers.push(t1);
+}
+
+function skipAnimation() {
+  isSkipping = true;
+  clearAnimTimers();
+  finishSequence();
+}
+
+function finishSequence() {
+  document.getElementById('btn-1').disabled = false;
+  document.getElementById('btn-10').disabled = false;
+  document.getElementById('btn-skip').style.display = 'none';
+
+  if (currentDraw.length === 1) {
+    const item = currentDraw[0];
+    const spotlight = document.getElementById('spotlight-box');
+    spotlight.innerHTML = `
+      <div class="step-counter">RESULT</div>
+      <div class="reveal-card" onclick='showModalById("${item.chara.id}")'>
+        <span class="reveal-rarity ${item.chara.rarity}">${item.chara.rarity}</span>
+        <div class="reveal-img-frame ${item.chara.rarity}">
+          ${item.isNew ? '<span class="new-pill">NEW!</span>' : ''}
+          <img src="${item.chara.img}" alt="${item.chara.name}">
+        </div>
+        <div class="reveal-name">${item.chara.name}</div>
+        <div class="tap-hint">[ タップで詳細を見る ]</div>
+      </div>
+    `;
+    return;
+  }
+
+  document.getElementById('spotlight-box').style.display = 'none';
+  const grid = document.getElementById('summary-grid');
+  grid.style.display = 'grid';
+  grid.innerHTML = '';
+
+  currentDraw.forEach(item => {
+    const card = document.createElement('div');
+    card.className = `sum-card ${item.chara.rarity}`;
+    card.onclick = () => showModal(item.chara);
+    card.innerHTML = `
+      ${item.isNew ? '<span class="new-tag-sm">NEW!</span>' : ''}
+      <span class="badge">${item.chara.rarity}</span>
+      <img src="${item.chara.img}" alt="${item.chara.name}">
+      <div class="sum-name">${item.chara.name}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function updateCompCounter() {
+  const total = GACHA_POOL.length;
+  const count = unlocked.length;
+  document.getElementById('nav-comp').textContent = `${count}/${total}`;
+  document.getElementById('zukan-progress').textContent = `${count} / ${total}`;
+  document.getElementById('zukan-percent').textContent = ((count / total) * 100).toFixed(1);
+}
+
+function setTab(rarity, btn) {
+  currentTab = rarity;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderZukan();
+}
+
+function renderZukan() {
+  updateCompCounter();
+  const grid = document.getElementById('zukan-grid');
+  grid.innerHTML = '';
+
+  const filtered = currentTab === 'ALL'
+    ? GACHA_POOL
+    : GACHA_POOL.filter(c => c.rarity === currentTab);
+
+  filtered.forEach(chara => {
+    const isUnlocked = unlocked.includes(chara.id);
+    const slot = document.createElement('div');
+    slot.className = `z-slot ${isUnlocked ? 'unlocked' : 'locked'}`;
+    if (isUnlocked) {
+      slot.onclick = () => showModal(chara);
+    }
+    slot.innerHTML = `
+      <img src="${chara.img}" loading="lazy" alt="???">
+      <div class="z-slot-name">${isUnlocked ? chara.name : '???'}</div>
+    `;
+    grid.appendChild(slot);
+  });
+}
+
+function showModalById(id) {
+  const chara = GACHA_POOL.find(c => c.id === id);
+  if (chara) showModal(chara);
+}
+
+function showModal(chara) {
+  const badge = document.getElementById('m-rarity');
+  badge.textContent = chara.rarity;
+  badge.className = `badge ${chara.rarity}`;
+  document.getElementById('m-name').textContent = chara.name;
+  document.getElementById('m-img').src = chara.img;
+  document.getElementById('m-desc-ja').textContent = chara.descJa;
+  document.getElementById('m-desc-en').textContent = chara.descEn;
+  document.getElementById('modal').style.display = 'flex';
+}
+
+function closeModal(e) {
+  if (e.target.id === 'modal') {
+    document.getElementById('modal').style.display = 'none';
+  }
+}
+
+function resetData() {
+  if (confirm('集めた図鑑データをすべて消去しますか？ / Reset all collection data?')) {
+    unlocked = [];
+    localStorage.removeItem('gacha_save_351');
+    renderZukan();
+  }
+}
+
+updateCompCounter();
+</script>
+</body>
+</html>
