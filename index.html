@@ -807,7 +807,7 @@ FOLDER_CONFIG.forEach(({ rarity, folder, prefix, count }) => {
       id,
       name: custom.name || `${rarity} #${String(i).padStart(3, '0')}`,
       rarity,
-      img: `./${folder}/${prefix}${i}.jpeg`,
+      img: `./${prefix}${i}.jpeg`,
       descJa: custom.descJa || `レアリティ[${rarity}] No.${i}`,
       descEn: custom.descEn || `Rarity [${rarity}] No.${i}`
     });
